@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-11-26
+
+### Fixed
+
+-   README: the sample posts form three series, not two ("Start here", which `write-a-post.md` opens, besides "RAG from scratch in Laravel" and "Chat that feels instant").
+-   README: `config/validate.yaml` sets every rule of `nera check` to `error`; the checks of `nera validate` have fixed severities and are not configured there.
+
 ## [1.0.0] - 2026-11-26
 
 ### Added

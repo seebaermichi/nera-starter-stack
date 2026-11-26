@@ -9,8 +9,8 @@ A ready-to-edit blog for developers for the
 [Nera](https://github.com/seebaermichi/nera) static site generator, on
 [`@nera-static/theme-stack`](https://www.npmjs.com/package/@nera-static/theme-stack):
 the sample blog "tinker.log" of the theme, in English. Fifteen sample posts,
-two of them series ("RAG from scratch in Laravel" and "Chat that feels
-instant"), highlighted code blocks with a file name bar, tags with a page per
+three series ("RAG from scratch in Laravel", "Chat that feels instant" and
+"Start here", which `write-a-post.md` opens), highlighted code blocks with a file name bar, tags with a page per
 tag, an archive by year, prev/next between posts, search, an Atom feed, a
 sitemap, structured data (a `BlogPosting` per post), canonical links, a menu,
 responsive images, social links and imprint and privacy placeholders. The
@@ -49,8 +49,8 @@ sample pages stay in English.
   and search run last, so the tag pages get them too), `tags.yaml`,
   `navigation.yaml`, `images.yaml`, `code-blocks.yaml`,
   `link-attributes.yaml`, `social-media-links.yaml`
-- `config/validate.yaml`: every rule of `nera validate` and `nera check` at
-  `error`, except `a11y-target-blank` (external links open in a new tab and
+- `config/validate.yaml`: every rule of `nera check` at `error` (the checks of
+  `nera validate` have fixed severities), except `a11y-target-blank` (external links open in a new tab and
   the theme marks them with ↗)
 - `config/cms.yaml`: the editing schema for Nera Pro (labels, help texts and
   field types per page type, including a post's `series`, `series_part`,

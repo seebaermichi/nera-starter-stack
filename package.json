@@ -1,6 +1,6 @@
 {
     "name": "@nera-static/starter-stack",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "A ready-to-edit Nera blog for developers on @nera-static/theme-stack: fifteen sample posts with two series, highlighted code, tags, an archive, search, an Atom feed, a sitemap, structured data, canonical links, responsive images, social links and imprint and privacy placeholders.",
     "type": "module",
     "scripts": {
