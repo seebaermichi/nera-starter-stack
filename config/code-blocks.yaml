@@ -1,0 +1,3 @@
+# Only the search page loads JavaScript, so the copy button (which needs
+# /_nera/code-blocks.js) would stay hidden: leave it out.
+copy_button: false

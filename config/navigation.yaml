@@ -1,0 +1,10 @@
+# Default class names (nav, nav__link, …) kept: the theme styles them.
+elements:
+    - href: /archive.html
+      name: Articles
+    - href: /about.html
+      name: About
+    - href: /feed.xml
+      name: Feed
+    - href: /search.html
+      name: Search

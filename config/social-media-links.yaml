@@ -1,0 +1,11 @@
+aria_label: Elsewhere
+# External links open in a new tab, like the links in page content
+# (config/link-attributes.yaml); the theme marks them with ↗.
+open_in_new_tab: true
+# Placeholders: replace them with your own profiles. Icons are plain text or
+# an inline SVG (`icon_raw: true`), never an icon font from a CDN.
+social_media_links:
+    - name: Mastodon
+      href: https://mastodon.social/@your-name
+    - name: GitHub
+      href: https://github.com/your-name

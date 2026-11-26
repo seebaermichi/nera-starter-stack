@@ -1,0 +1,18 @@
+# Overrides of the theme's config/theme.yaml (deep-merged, arrays replaced).
+# The stylesheet of plugin-code-blocks; the theme never links /_nera/ itself.
+extra_css: ['/_nera/code-blocks.css']
+# Labels the legal checks of `nera check` recognise (Imprint, Privacy).
+footer_links:
+    - label: Imprint
+      href: /imprint.html
+    - label: Privacy
+      href: /privacy.html
+blog:
+    # The series shown on the home page (posts with this `series`)
+    featured_series: RAG from scratch in Laravel
+# The about block on the home page, and the byline of every post that sets
+# no `author` of its own
+author:
+    name: Jonas Brandt
+    bio: Backend developer in Leipzig. Ten years of Laravel, two of putting language models into products people pay for. I write down what broke so you can skip it.
+    href: /about.html
