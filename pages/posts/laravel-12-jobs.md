@@ -5,6 +5,7 @@ title: 'What Laravel 12 changed for long-running jobs'
 description: 'Timeouts, heartbeats and the one config key I had wrong for three years.'
 date: 2026-09-24
 tags: [Laravel, Queues]
+is_post: true
 ---
 
 ## In short

@@ -5,6 +5,7 @@ title: 'Retry is not a strategy'
 description: 'Backoff, jitter and when to let a job die.'
 date: 2025-02-13
 tags: [Queues]
+is_post: true
 ---
 
 ## In short

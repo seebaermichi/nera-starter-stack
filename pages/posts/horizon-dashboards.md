@@ -7,6 +7,7 @@ date: 2025-11-06
 tags: [Queues, Ops]
 image: /images/dashboard.jpg
 image_alt: 'Four bar charts in red, lime, blue and grey on a dark panel'
+is_post: true
 ---
 
 ## In short

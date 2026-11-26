@@ -5,6 +5,7 @@ title: 'Prompt templates belong in Blade. Fight me.'
 description: 'Components, slots and escaping are exactly what a prompt needs. Strings in a service class are not.'
 date: 2026-09-10
 tags: [Opinion, Laravel]
+is_post: true
 ---
 
 ## In short

@@ -16,6 +16,7 @@ facts:
       value: '1.5'
     - label: PHP
       value: '8.4'
+is_post: true
 ---
 
 Our support chat answered in eight seconds. The model needed six of them, and for all six the customer stared at three bouncing dots. Nobody complained about the answers. Everybody complained about the wait.

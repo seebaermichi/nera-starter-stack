@@ -7,6 +7,7 @@ date: 2026-08-20
 tags: ['AI & LLMs']
 series: 'RAG from scratch in Laravel'
 series_part: 3
+is_post: true
 ---
 
 ## In short

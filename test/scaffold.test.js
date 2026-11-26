@@ -38,6 +38,9 @@ const RULES = [
     'seo-jsonld',
 ]
 
+// The canonical link plugin-canonical-links writes into every page.
+const CANONICAL = /<link href="https:\/\/example\.com\/[^"]*" rel="canonical">/g
+
 let tmp
 
 beforeAll(() => {
@@ -83,6 +86,18 @@ const starterFiles = () => STARTER_ENTRIES
     .flatMap((e) => walk(path.join(root, e)).map((f) => path.join(e, f)))
 
 const postFiles = () => fs.readdirSync(path.join(root, 'pages', 'posts')).filter((f) => f.endsWith('.md'))
+
+// The JSON-LD graphs of a built page.
+const jsonLd = (page) => [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(([, json]) => JSON.parse(json))
+
+// Every built page with a BlogPosting node, as paths relative to `pub`.
+const blogPostings = (pub) => walk(pub)
+    .filter((f) => f.endsWith('.html'))
+    .filter((f) => jsonLd(read(pub, f)).some((ld) => ld['@graph'].some((node) => node['@type'] === 'BlogPosting')))
+    .sort()
+
+const builtPosts = () => postFiles().map((f) => `posts/${f.replace(/\.md$/, '.html')}`).sort()
 
 // Build, check and validate: no finding, and no warning from core or a
 // plugin anywhere in the build's text output.
@@ -151,13 +166,38 @@ describe('the starter files', () => {
         expect(starterFiles().filter((f) => f.includes('.nera-cache'))).toEqual([])
     })
 
+    it('ship the canonical-links and structured-data views unedited, included by head-extra', () => {
+        const plugins = path.join(root, 'node_modules', '@nera-static')
+        for (const [plugin, files] of [
+            ['plugin-canonical-links', ['index.pug', 'partials/canonical-link.pug', 'partials/alternate-links.pug']],
+            ['plugin-structured-data', ['index.pug']],
+        ]) {
+            for (const file of files) {
+                expect(read(root, `theme/views/vendor/${plugin}/${file}`), `${plugin}/${file}`)
+                    .toBe(read(path.join(plugins, plugin), `views/${file}`))
+            }
+        }
+        const head = read(root, 'theme/views/partials/head-extra.pug')
+        expect(head).toContain('include /vendor/plugin-canonical-links/index')
+        expect(head).toContain('include /vendor/plugin-structured-data/index')
+    })
+
+    it('run canonical links, structured data and search after plugin-tags, search last', () => {
+        expect(readYaml(root, 'config/plugin-order.yaml')['plugin-order']).toEqual([
+            { end: ['plugin-canonical-links', 'plugin-structured-data', 'plugin-search'] },
+        ])
+    })
+
     it('give every page a layout and every post a date', () => {
         for (const file of starterFiles().filter((f) => f.endsWith('.md'))) {
             const front = parse(read(root, file).match(/^---\r?\n([\s\S]*?)\r?\n---/)[1])
             expect(front.layout, file).toBeTruthy()
-            if (file.startsWith(path.join('pages', 'posts'))) expect(front.date, file).toBeTruthy()
+            const isPost = file.startsWith(path.join('pages', 'posts'))
+            if (isPost) expect(front.date, file).toBeTruthy()
+            // The language-free key config/structured-data.yaml reads.
+            expect(front.is_post, file).toBe(isPost ? true : undefined)
         }
-        for (const slug of FIXTURE_POSTS) expect(postFiles(), slug).toContain(`${slug}.md`)
+        for (const slug of [...FIXTURE_POSTS, 'write-a-post']) expect(postFiles(), slug).toContain(`${slug}.md`)
     })
 })
 
@@ -245,8 +285,10 @@ describe('nera new --starter <this repo>', () => {
         const html = walk(pub).filter((f) => f.endsWith('.html'))
         for (const file of html) {
             const page = read(pub, file)
-            if (file !== 'search.html') expect(page, file).not.toMatch(/<script/i)
-            expect(page, file).not.toMatch(/<(?:link|img|source|iframe|video|audio|script)\b[^>]*\s(?:href|src|srcset)="(?:https?:)?\/\//i)
+            // JSON-LD is data, not a script the browser runs.
+            if (file !== 'search.html') expect(page, file).not.toMatch(/<script(?![^>]*type="application\/ld\+json")/i)
+            // The canonical link names the page's own address, not a request.
+            expect(page.replace(CANONICAL, ''), file).not.toMatch(/<(?:link|img|source|iframe|video|audio|script)\b[^>]*\s(?:href|src|srcset)="(?:https?:)?\/\//i)
         }
         for (const file of walk(pub).filter((f) => f.endsWith('.css'))) {
             expect(read(pub, file), file).not.toMatch(/url\(\s*['"]?(?:https?:)?\/\/|@import/i)
@@ -259,6 +301,64 @@ describe('nera new --starter <this repo>', () => {
             for (const [, url] of read(pub, file).matchAll(/\s(?:href|src)="(\/[^"#?]*)/g)) {
                 expect(fs.existsSync(path.join(pub, url)), `${file} → ${url}`).toBe(true)
             }
+        }
+    })
+
+    it('gives every page one JSON-LD graph, and a BlogPosting to the posts only', () => {
+        const html = walk(pub).filter((f) => f.endsWith('.html'))
+        expect(html.length).toBeGreaterThan(PAGES.length + FIXTURE_POSTS.length)
+        for (const file of html) {
+            const graphs = jsonLd(read(pub, file))
+            expect(graphs, file).toHaveLength(1)
+            const [{ '@context': context, '@graph': graph }] = graphs
+            expect(context, file).toBe('https://schema.org')
+            expect(graph[0], file).toMatchObject({
+                '@id': 'https://example.com/#entity', '@type': 'Person', name: 'Jonas Brandt',
+                url: 'https://example.com/about.html',
+            })
+            expect(graph[1], file).toMatchObject({ '@type': 'WebSite', name: 'tinker.log', inLanguage: 'en' })
+        }
+        expect(blogPostings(pub)).toEqual(builtPosts())
+
+        const [{ '@graph': graph }] = jsonLd(read(pub, 'posts/streaming-reverb.html'))
+        expect(graph.find((node) => node['@type'] === 'BlogPosting')).toMatchObject({
+            '@id': 'https://example.com/posts/streaming-reverb.html#page',
+            headline: 'Streaming LLM responses with Laravel Reverb',
+            datePublished: '2026-11-19T00:00:00Z',
+            dateModified: '2026-11-21T00:00:00Z',
+            author: { '@id': 'https://example.com/#entity' },
+        })
+    })
+
+    it('gives every page an absolute canonical link and lists every indexed page in the sitemap', () => {
+        const html = walk(pub).filter((f) => f.endsWith('.html')).sort()
+        for (const file of html) {
+            const links = read(pub, file).match(CANONICAL)
+            expect(links, file).toEqual([`<link href="https://example.com/${file}" rel="canonical">`])
+        }
+        const sitemap = read(pub, 'sitemap.xml')
+        const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(([, loc]) => loc).sort()
+        // Imprint and privacy set `robots: noindex,follow`, so they stay out.
+        const noindex = ['imprint.html', 'privacy.html']
+        for (const file of noindex) expect(read(pub, file), file).toContain('<meta name="robots" content="noindex,follow">')
+        expect(locs).toEqual(html.filter((file) => !noindex.includes(file)).map((file) => `https://example.com/${file}`))
+        expect(locs).toContain('https://example.com/tags/queues.html')
+        expect(read(pub, 'robots.txt')).toContain('Sitemap: https://example.com/sitemap.xml')
+    })
+
+    it('renders "Write your first post" with every key, outside the home and both series', () => {
+        const post = read(pub, 'posts/write-a-post.html')
+        expect(post).toContain('<p class="post__series">Series: Start here · Part 1</p>')
+        const facts = [...post.matchAll(/<dd class="post-facts__value">([^<]*)<\/dd>/g)].map(([, value]) => value)
+        expect(facts).toEqual(['1', '5'])
+        expect(post).toMatch(/<div class="post__media">\s*<picture>/)
+        expect(post).toContain('class="post__updated"')
+        expect(post).toContain('<a class="tag-links__item" href="/tags/writing.html">Writing</a>')
+
+        const home = read(pub, 'index.html')
+        expect(home).not.toContain('/posts/write-a-post.html')
+        for (const series of ['chunking', 'streaming-reverb']) {
+            expect(read(pub, `posts/${series}.html`), series).not.toContain('/posts/write-a-post.html')
         }
     })
 
@@ -310,6 +410,8 @@ describe('nera new --starter <this repo> --name "Brot & Zeit" --lang de', () => 
         expect(home).not.toContain('href="/en/')
         expect(read(pub, 'posts/streaming-reverb.html')).toContain('<html lang="de">')
         expect(read(pub, 'search.html')).toContain('data-search-index="/search-index.json"')
+        // is_post carries no language, so the posts keep their BlogPosting.
+        expect(blogPostings(pub)).toEqual(builtPosts())
         expect(fs.existsSync(path.join(pub, 'feed.xml'))).toBe(true)
         expect(fs.existsSync(path.join(pub, 'tags', 'queues.html'))).toBe(true)
     }, TIMEOUT)

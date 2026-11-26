@@ -1,4 +1,8 @@
-# plugin-search last, so the tag pages plugin-tags adds are in the index.
+# Plugins run alphabetically, except those listed here. These run last, so
+# the tag pages plugin-tags adds get a canonical link and structured data
+# too, and are in the search index; plugin-search runs last of all.
 plugin-order:
     - end:
+          - plugin-canonical-links
+          - plugin-structured-data
           - plugin-search

@@ -7,6 +7,7 @@ date: 2025-12-18
 tags: [Livewire]
 series: 'Chat that feels instant'
 series_part: 3
+is_post: true
 ---
 
 ## In short

@@ -7,6 +7,7 @@ date: 2026-10-08
 tags: [Postgres, 'AI & LLMs']
 series: 'RAG from scratch in Laravel'
 series_part: 2
+is_post: true
 ---
 
 ## In short
