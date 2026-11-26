@@ -84,11 +84,15 @@ describe('package.json starter contract', () => {
 
     it('ships only starter folders plus the changelog, and every starter folder it has', () => {
         expect(pkg.files).toContain('CHANGELOG.md')
-        const folders = pkg.files.filter((entry) => entry !== 'CHANGELOG.md')
+        const folders = pkg.files.filter((entry) => entry !== 'CHANGELOG.md' && !entry.startsWith('!'))
         for (const entry of folders) expect(STARTER_ENTRIES, entry).toContain(entry)
         for (const entry of STARTER_ENTRIES.filter((e) => fs.existsSync(path.join(root, e)))) {
             expect(pkg.files, entry).toContain(entry)
         }
+    })
+
+    it('leaves out only the search index plugin-search writes into theme/assets/ on a local build', () => {
+        expect(pkg.files.filter((entry) => entry.startsWith('!'))).toEqual(['!theme/assets/search-index*.json'])
     })
 
     it('is published publicly from its own repo', () => {
