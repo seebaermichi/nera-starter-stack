@@ -1,11 +1,10 @@
-import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
 import { satisfiesFloor } from '@nera-static/plugin-utils/guard'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const readJson = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf-8'))
+const ROOT = path.resolve(import.meta.dirname, '..')
+const readJson = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf-8'))
 const pkg = readJson('package.json')
 
 // What `nera new --starter` copies into a site (nera-cli/src/starter.js).
@@ -90,13 +89,13 @@ describe('package.json starter contract', () => {
         expect(pkg.files).toContain('CHANGELOG.md')
         const folders = pkg.files.filter((entry) => entry !== 'CHANGELOG.md' && !entry.startsWith('!'))
         for (const entry of folders) expect(STARTER_ENTRIES, entry).toContain(entry)
-        for (const entry of STARTER_ENTRIES.filter((e) => fs.existsSync(path.join(root, e)))) {
+        for (const entry of STARTER_ENTRIES.filter((e) => fs.existsSync(path.join(ROOT, e)))) {
             expect(pkg.files, entry).toContain(entry)
         }
     })
 
     it('ends the README with First steps, the section nera new prints', () => {
-        const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf-8')
+        const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf-8')
         expect(readme.match(/^## .+$/gm).at(-1)).toBe('## First steps')
     })
 
