@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
-import { execFileSync } from 'child_process'
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
-import { fileURLToPath } from 'url'
+import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -235,8 +235,14 @@ describe('nera new --starter <this repo>', () => {
         const home = read(pub, 'index.html')
         expect(home).toContain('<h2 class="post-list__title">Latest post</h2>')
         expect(home).toContain('<h2 class="post-list__title">Recent posts</h2>')
-        expect(home).toMatch(/<section class="home-series">\s*<div>\s*<p>Series<\/p>\s*<h2>RAG from scratch in Laravel<\/h2><a class="button" href="\/posts\/chunking\.html">Read more<\/a>/)
-        expect(home).toMatch(/<section class="home-about"><span class="home-about__mark" aria-hidden="true">JB<\/span>\s*<div>\s*<p>About the author<\/p>\s*<h2>Jonas Brandt<\/h2>/)
+        expect(home).toMatch(new RegExp(
+            /<section class="home-series">\s*<div>\s*<p>Series<\/p>\s*<h2>RAG from scratch in Laravel<\/h2>/.source
+            + /<a class="button" href="\/posts\/chunking\.html">Read more<\/a>/.source,
+        ))
+        expect(home).toMatch(new RegExp(
+            /<section class="home-about"><span class="home-about__mark" aria-hidden="true">JB<\/span>/.source
+            + /\s*<div>\s*<p>About the author<\/p>\s*<h2>Jonas Brandt<\/h2>/.source,
+        ))
         expect(home).toContain('<ul class="nav nav--list">')
         expect(home).toContain('href="/search.html"')
         expect(home).toMatch(/<link rel="alternate" type="application\/atom\+xml" href="\/feed\.xml"/)
