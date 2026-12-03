@@ -60,17 +60,19 @@ describe('package.json starter contract', () => {
         expect(pkg.dependencies['@nera-static/nera']).toBeUndefined()
     })
 
-    it('uses theme-stack 2.1 (search) and every plugin at least at the theme\'s peer floor', () => {
-        expect(atLeast(dep('theme-stack'), '2.1.0')).toBe(true)
+    it('uses theme-stack 3 and every plugin at least at the theme\'s peer floor', () => {
+        expect(atLeast(dep('theme-stack'), '3.0.0')).toBe(true)
         const theme = readJson('node_modules/@nera-static/theme-stack/package.json')
-        for (const [name, peer] of Object.entries(theme.peerDependencies)) {
+        const peers = Object.entries(theme.peerDependencies)
+        expect(peers.length).toBeGreaterThan(0)
+        for (const [name, peer] of peers) {
             expect(pkg.dependencies[name], name).toBeDefined()
             expect(atLeast(pkg.dependencies[name], peer.slice(1)), `${name} ${peer}`).toBe(true)
         }
     })
 
-    it('uses plugin-search 2.4.0 (its search.js) and plugin-page-pagination 2.4.0 (its labelled <nav>)', () => {
-        expect(atLeast(dep('plugin-search'), '2.4.0')).toBe(true)
+    it('uses plugin-search 3 (its client in /_nera/) and plugin-page-pagination 2.4.0 (its labelled <nav>)', () => {
+        expect(atLeast(dep('plugin-search'), '3.0.0')).toBe(true)
         expect(atLeast(dep('plugin-page-pagination'), '2.4.0')).toBe(true)
     })
 

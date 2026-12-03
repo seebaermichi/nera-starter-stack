@@ -5,6 +5,6 @@
 group_by_lang: true
 # The search page brings its own <h1> (the theme's page header).
 show_title: false
-# theme/views/partials/scripts-extra.pug loads /js/search.js, on the search
-# page only, so the template leaves out its own script tag.
+# theme/views/partials/scripts-extra.pug loads /_nera/search.js, on the
+# search page only, so the template leaves out its own script tag.
 include_script: false
