@@ -52,9 +52,9 @@ sample pages stay in English.
 - `config/validate.yaml`: every rule of `nera check` at `error` (the checks of
   `nera validate` have fixed severities), except `a11y-target-blank` (external links open in a new tab and
   the theme marks them with ↗)
-- `config/cms.yaml`: the editing schema for Nera Pro (labels, help texts and
-  field types per page type, including a post's `series`, `series_part`,
-  `facts` and `location`); Nera ignores it
+- `config/cms.yaml`: the editing schema for Nera Pro (format `version: 1`;
+  labels, help texts and field types per page type, including a post's
+  `series`, `series_part`, `facts` and `location`); Nera ignores it
 - `theme/views/partials/`: the theme's seams, filled with the plugins' output
   (`head-extra` carries the canonical links and the structured data,
   `scripts-extra` loads `/_nera/search.js`, where plugin-search puts its
