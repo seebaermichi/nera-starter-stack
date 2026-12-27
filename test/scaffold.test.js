@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, inject, it } from 'vitest'
 import {
-    expectCleanBuild, frontmatter, jsonLd, listFiles, loadYaml, pages, parseYaml, readPublic, STRICT_VALIDATE,
+    $, expectCleanBuild, frontmatter, jsonLd, listFiles, loadYaml, pages, parseYaml, readPublic, STRICT_VALIDATE,
 } from '@nera-static/test-utils'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -27,6 +27,9 @@ const TAGS = [
     'postgres', 'queues', 'reverb', 'testing', 'websockets',
 ]
 
+// The pages with an external link in their content.
+const LINK_PAGES = ['about.html', 'posts/streaming-reverb.html']
+
 // Every rule of `nera check`, the opt-in ones included.
 const RULES = Object.keys(parseYaml(STRICT_VALIDATE).rules)
 
@@ -35,6 +38,9 @@ const CANONICAL = /<link href="https:\/\/example\.com\/[^"]*" rel="canonical">/g
 
 // An element that loads a file from another host.
 const THIRD_PARTY = /<(?:link|img|source|iframe|video|audio|script)\b[^>]*\s(?:href|src|srcset)="(?:https?:)?\/\//i
+
+// The one German text of the starter, in config/link-attributes.yaml.
+const HINT_DE = '  de: "(öffnet in neuem Tab)"\n'
 
 const read = (dir, file) => fs.readFileSync(path.join(dir, file), 'utf-8')
 const publicDir = (dir) => path.join(dir, 'public')
@@ -53,6 +59,32 @@ const blogPostings = (dir) => pages(publicDir(dir))
 
 const builtPosts = () => postFiles().map((file) => `posts/${file.replace(/\.md$/, '.html')}`).sort()
 
+// Every external link in page content ends with `hint`, once, and the
+// footer's social media links, which the plugin does not see, have none.
+function expectNewTabHint(dir, hint) {
+    const hinted = new Set()
+    for (const { file, html } of pages(publicDir(dir))) {
+        const dom = $(html)
+        dom('a[href^="http"]').each((_, el) => {
+            const link = dom(el)
+            const label = `${file} → ${link.attr('href')}`
+            const hints = link.children('.nera-new-tab-hint')
+            expect(link.attr('target'), label).toBe('_blank')
+            if (link.is('.social-media-links__link')) {
+                expect(hints, label).toHaveLength(0)
+                return
+            }
+            expect(hints, label).toHaveLength(1)
+            expect(link.text().endsWith(` ${hint}`), label).toBe(true)
+            expect(link.text().split(hint), label).toHaveLength(2)
+            hinted.add(file)
+        })
+        // No hint outside those links.
+        expect(dom('.nera-new-tab-hint'), file).toHaveLength(dom('a[href^="http"] > .nera-new-tab-hint').length)
+    }
+    expect([...hinted].sort()).toEqual(LINK_PAGES)
+}
+
 describe('the starter files', () => {
     it('are English only: no German pages, menu, links or translations', () => {
         expect(fs.existsSync(path.join(ROOT, 'pages', 'de'))).toBe(false)
@@ -64,8 +96,9 @@ describe('the starter files', () => {
         const { legal } = loadYaml(path.join(ROOT, 'config/validate.yaml'))
         expect(Object.keys(legal.imprint)).toEqual(['en'])
         expect(Object.keys(legal.privacy)).toEqual(['en'])
+        // The hint ships in German too, for a site made with --lang de.
         for (const file of starterFiles().filter((f) => /\.(?:md|ya?ml|pug)$/.test(f))) {
-            expect(read(ROOT, file), file).not.toMatch(/\/de\/|main_de|^\s*de:/m)
+            expect(read(ROOT, file).replace(HINT_DE, ''), file).not.toMatch(/\/de\/|main_de|^\s*de:/m)
         }
         // A page without `lang` follows `lang` in config/app.yaml, so
         // `nera new --lang` switches every page at once.
@@ -245,6 +278,10 @@ describe('nera new --starter <this repo>', () => {
         expect(readPublic(site, '_nera/search.js')).not.toMatch(/https?:\/\//)
     })
 
+    it('says in words that a content link opens in a new tab', () => {
+        expectNewTabHint(site, '(opens in new tab)')
+    })
+
     it('links only to pages and files that exist', () => {
         for (const { file, html } of pages(publicDir(site))) {
             for (const [, url] of html.matchAll(/\s(?:href|src)="(\/[^"#?]*)/g)) {
@@ -354,6 +391,7 @@ describe('nera new --starter <this repo> --name "Brot & Zeit" --lang de', () => 
         expect(home).not.toContain('href="/en/')
         expect(readPublic(siteDe, 'posts/streaming-reverb.html')).toContain('<html lang="de">')
         expect(readPublic(siteDe, 'search.html')).toContain('data-search-index="/search-index.json"')
+        expectNewTabHint(siteDe, '(öffnet in neuem Tab)')
         // is_post carries no language, so the posts keep their BlogPosting.
         expect(blogPostings(siteDe)).toEqual(builtPosts())
         expect(fs.existsSync(path.join(publicDir(siteDe), 'feed.xml'))).toBe(true)
