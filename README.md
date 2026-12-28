@@ -54,8 +54,8 @@ sample pages stay in English.
   the theme marks them with ↗; those in page content also say so to screen
   readers, `new_tab_hint` in `config/link-attributes.yaml`)
 - `config/cms.yaml`: the editing schema for Nera Pro (format `version: 1`;
-  labels, help texts and field types per page type, including a post's
-  `series`, `series_part`, `facts` and `location`); Nera ignores it
+  labels, help texts, field types and default values per page type, including a
+  post's `series`, `series_part`, `facts` and `location`); Nera ignores it
 - `theme/views/partials/`: the theme's seams, filled with the plugins' output
   (`head-extra` carries the canonical links and the structured data,
   `scripts-extra` loads `/_nera/search.js`, where plugin-search puts its
